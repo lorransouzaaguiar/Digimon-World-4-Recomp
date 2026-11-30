@@ -17,20 +17,19 @@ Não é um emulador.
 > [página de releases](https://github.com/lorransouzaaguiar/Digimon-World-4-Recomp/releases). O
 > port para macOS não foi começado; está planejado.
 >
-> **Jogável e fluido nos dois sistemas**, no mesmo patamar de desempenho: excelente no computador
-> do autor, que é **o único em que foi testado** (outras placas de vídeo e máquinas mais fracas
-> não foram experimentadas). Até agora foi jogado nas primeiras áreas: Terminal Area (o lobby),
-> Central Area, Death Valley e Humid Cave. Nada conhecido impede de zerar o jogo, mas **ele ainda
-> não foi jogado até o fim**: as áreas seguintes, os chefes e o final não foram testados.
+> **Completamente jogável: o jogo foi zerado** (pelo autor, no Windows 11). É fluido nos dois
+> sistemas, no mesmo patamar de desempenho: 60 fps em 4K no computador do autor. **Também roda em
+> computador fraco**: num notebook de 2015 com vídeo Intel integrado ele segura cerca de 30 fps, a
+> velocidade do próprio console. Essas duas máquinas são as únicas em que foi testado.
 
 ![Tela título](docs/title_screen.png)
 
 ## Estado
 
-Jogável e fluido no Linux e no Windows, do boot até as primeiras áreas — Terminal Area, Central
-Area, Death Valley e Humid Cave — na única máquina em que foi testado (veja
-[Máquina de teste e resultados](#máquina-de-teste-e-resultados)). O resto do jogo deve funcionar,
-mas ainda não foi jogado: espere bugs por lá.
+Jogável e fluido no Linux e no Windows, do boot até o final: o autor zerou o jogo no Windows 11.
+No Linux foram jogadas várias áreas e chefes, não o jogo inteiro de uma vez. Foi testado em duas
+máquinas, um desktop rápido e um notebook fraco (veja
+[Máquinas de teste e resultados](#máquinas-de-teste-e-resultados)).
 
 | Marco | |
 |---|---|
@@ -43,7 +42,8 @@ mas ainda não foi jogado: espere bugs por lá.
 | Pouco uso de processador: cerca de um terço de um núcleo no lobby (eram cerca de dois núcleos) | ✅ |
 | Controle (padrão Xbox/XInput) e teclado; as teclas do teclado podem ser trocadas no launcher | ✅ |
 | Terminal Area (lobby), tutorial, Central Area, Death Valley e Humid Cave jogáveis | ✅ |
-| Todas as áreas depois dessas, chefes, o final | ⬜ ainda não jogado; nada conhecido impede |
+| Todas as áreas depois dessas, chefes, o final | ✅ jogado até o fim no Windows 11 |
+| Computadores fracos | ✅ cerca de 30 fps num notebook de 2015 com vídeo Intel integrado (Linux, Vulkan, 480p) |
 | Multijogador (2 a 4 jogadores): o jogo enxerga quatro portas de controle desde a v0.5.0 | ⬜ nunca experimentado com mais de um controle |
 | Resolução interna até 4K e widescreen (16:9, 21:9): cenário mais largo, painel do jogador e minimapa nos cantos da tela, caixa de diálogo de ponta a ponta, menus em 4:3 | ✅ jogado nas primeiras fases |
 | Launcher com visual inspirado nos menus do jogo, igual no Linux e no Windows; limite de quadros (30 por padrão, a velocidade do console; em 60 fica mais fluido, mas o jogo roda no dobro da velocidade) | ✅ |
@@ -56,9 +56,10 @@ mas ainda não foi jogado: espere bugs por lá.
 
 Detalhes e a lista do que falta: [STATUS.md](STATUS.md).
 
-### Máquina de teste e resultados
+### Máquinas de teste e resultados
 
-Tudo o que está neste README foi testado em **um** computador. Nenhum outro foi experimentado.
+Tudo o que está neste README foi testado no desktop do autor, abaixo, menos a seção sobre o
+[notebook fraco](#em-um-computador-fraco). Nenhum outro computador foi experimentado.
 
 | | |
 |---|---|
@@ -124,12 +125,39 @@ Pular o vídeo de abertura (v1.0.0): o jogo podia fechar quando o vídeo era pul
 processador único do console impede. Corrigido: 128 de 128 execuções por roteiro limpas no Linux
 e 16 de 16 no Wine. O autor sempre pula o vídeo e nunca teve esse crash, nem antes nem depois.
 
+### Em um computador fraco
+
+O AppImage da v1.1.0 publicada foi jogado num notebook de 2015, para ver até onde o port desce:
+
+| | |
+|---|---|
+| Vídeo | Intel HD Graphics 5500, integrado (Mesa, Vulkan) |
+| Processador | Intel Core i5-5200U, 2,2 GHz (2 núcleos / 4 threads) |
+| Memória | 12 GB |
+| Sistema | Linux Mint 22.3 |
+
+- **Roda, mais ou menos na velocidade do console.** Com as opções certas para uma máquina pequena
+  (480p, 4:3, limite de 30 fps) segurou 30 fps na maior parte do tempo (três quartos das amostras
+  de uma sessão de 10 minutos), caindo para a casa dos 20 nos lugares mais pesados. Foi cerca
+  de meia hora em 7 sessões, sem crash e sem erro de vídeo.
+- **Com o limite em 60** ficou entre 28 e 60 fps (cerca de 43 em média) em 480p. O lugar mais
+  pesado encontrado, o meio da Central Area, fica em 27 a 30 fps com qualquer opção: ali o limite
+  é o processador, não a placa de vídeo, então baixar a resolução não ajuda. O modo paralelo do
+  launcher também não fez diferença ali.
+- **Os vídeos de abertura tocam a cerca de 19 fps** nessa máquina; o autor não notou diferença na
+  velocidade nem no som.
+- Só o renderizador Vulkan e só as primeiras áreas (até a Central Area) foram jogados nela. O
+  Windows não foi experimentado nesse notebook.
+
+Recomendado numa máquina assim: Vulkan, 480p, limite de 30 fps.
+
 ### Build de Windows: o que foi testado
 
 O build de Windows é compilado no Linux por compilação cruzada (MinGW-w64) e é o mesmo código:
 mesmos renderizadores, mesmos shaders, mesmas regras de widescreen.
 
-- **No Windows 11** (mesmo computador, Windows de verdade, não o Wine): o jogo é jogado lá. Com
+- **No Windows 11** (mesmo computador, Windows de verdade, não o Wine): o jogo foi zerado lá.
+  Com
   **Vulkan segura 60 fps em 4K** (3840×2160), igual ao build de Linux. Com **OpenGL houve quedas
   para cerca de 40 fps nas áreas pesadas**; o OpenGL traz cada quadro de volta pela memória, e é
   por isso que ele também é o mais lento no Linux. Use o Vulkan (o padrão), a menos que ele dê
@@ -161,8 +189,9 @@ mesmos renderizadores, mesmos shaders, mesmas regras de widescreen.
   controle vazias (dá para reduzir em Controles → Portas de controle).
 - Fechar o jogo pelo botão de fechar da janela caiu na saída em uma execução automática dentro de
   um compositor sem tela. Nada se perde se acontecer; o atalho de fechar não usa esse caminho.
-- Testado em uma única máquina (acima). Outras GPUs, drivers e distribuições não foram testados;
-  placas AMD e Intel nunca foram experimentadas.
+- Testado em duas máquinas (acima): um desktop com NVIDIA e um notebook com vídeo Intel
+  integrado. Placas AMD nunca foram experimentadas, e outros drivers e distribuições não foram
+  testados.
 
 ## Jogar a partir de um release
 

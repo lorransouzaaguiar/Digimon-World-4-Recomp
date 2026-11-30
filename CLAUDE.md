@@ -12,8 +12,11 @@ caminho para as três plataformas (macOS via MoltenVK).
 
 ## Estado (atualize ao mudar)
 
+- **Jogo zerado (relato do usuário em 2026-11-30):** ele jogou até o fim no Windows 11 (RTX 5070)
+  e diz que o jogo está completamente jogável. Sem log; renderizador, resolução e save usados não
+  foram ditos. No Linux foram várias áreas e chefes, não o jogo inteiro. READMEs atualizados.
 - **Jogável:** boot, vídeos, menus, criação do Digimon, save/load, lobby, tutorial e primeira fase,
-  a 60 fps (CachyOS, NVIDIA). Fases seguintes, chefes e multijogador **não foram testados**.
+  a 60 fps (CachyOS, NVIDIA). Multijogador **não foi testado**.
   Em 2026-11-26 o usuário relatou Linux e Windows 11 jogáveis, fluidos e no mesmo patamar de
   desempenho (excelente, mas só na máquina dele; no Windows real, 60 fps em 4K com Vulkan e
   quedas para ~40 fps com OpenGL nas áreas pesadas), e que acredita que já dá para zerar
@@ -96,6 +99,10 @@ caminho para as três plataformas (macOS via MoltenVK).
   jogou com ele); o botão na tela e o Windows não foram testados.
 - **Progresso do usuário (2026-11-26):** com esse save (nível 956) ele está avançando pelos chefes
   para zerar; várias áreas além da Humid Cave jogadas no Linux sem relato de problema.
+- **Máquina fraca / Intel (2026-11-27):** o usuário jogou a v1.1.0 num notebook i5-5200U com Intel
+  HD 5500 (Linux Mint, Mesa, Vulkan): sem crash, ~30 fps em 480p. É a única placa fora de NVIDIA
+  testada. Gargalos lidos dos logs e não corrigidos: vídeos a ~19 fps (decode da textura do vídeo
+  na CPU), executor do pushbuffer nas áreas pesadas, GPU numa área. Veja `STATUS.md`.
 - **Memória do guest:** `RECOMP_HEAP_RECLAIM=1` é default desde a v0.3.1 (sem ela a memória
   contígua enche e a tela fica branca após alguns minutos); `DW4_NO_HEAP_RECLAIM=1` desliga.
 - **Licença: MIT** (`LICENSE`, escolhida em 2026-11-24). Testado só no começo do jogo: Terminal
