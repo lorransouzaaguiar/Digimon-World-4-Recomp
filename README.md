@@ -16,21 +16,20 @@ project's code replace the Xbox kernel, GPU, audio and input. No emulator.
 > [releases page](https://github.com/lorransouzaaguiar/Digimon-World-4-Recomp/releases). The macOS
 > port has not been started; it is planned.
 >
-> **Playable and smooth on both systems**, at the same level of performance: excellent on the
-> author's computer, which is **the only one it has been tested on** (other graphics cards and
-> slower machines are untested). So far it has been played through the first areas: Terminal Area
-> (the lobby), Central Area, Death Valley and Humid Cave. Nothing known stops the game from being
-> finished, but **it has not been played to the end yet**: later areas, bosses and the ending are
-> untested.
+> **Fully playable: the game has been played to the end** (by the author, on Windows 11). It is
+> smooth on both systems, at the same level of performance: 60 fps at 4K on the author's desktop.
+> **It also runs on a weak computer**: on a 2015 laptop with integrated Intel graphics it holds
+> about 30 fps, the console's own speed. Those two machines are the only ones it has been tested
+> on.
 
 ![Title screen](docs/title_screen.png)
 
 ## Status
 
-Playable and smooth on Linux and Windows, from boot through the first areas — Terminal Area,
-Central Area, Death Valley and Humid Cave — on the one machine it has been tested on (see
-[Test machine and results](#test-machine-and-results)). The rest of the game is expected to work
-but has not been played yet: expect bugs there.
+Playable and smooth on Linux and Windows, from boot to the ending: the author finished the game
+on Windows 11. On Linux it has been played through many areas and bosses, not from start to
+finish in one go. It has been tested on two machines, a fast desktop and a weak laptop (see
+[Test machines and results](#test-machines-and-results)).
 
 | Milestone | |
 |---|---|
@@ -43,7 +42,8 @@ but has not been played yet: expect bugs there.
 | Low processor use: about a third of one core in the lobby (it was about two cores) | ✅ |
 | Controller (XInput-style pads) and keyboard; the keyboard's keys can be changed in the launcher | ✅ |
 | Terminal Area (lobby), tutorial, Central Area, Death Valley and Humid Cave playable | ✅ |
-| Every area after those, bosses, the ending | ⬜ not played yet; nothing known blocks it |
+| Every area after those, bosses, the ending | ✅ played to the end on Windows 11 |
+| Weak computers | ✅ about 30 fps on a 2015 laptop with integrated Intel graphics (Linux, Vulkan, 480p) |
 | Multiplayer (2–4 players): the game sees four controller ports since v0.5.0 | ⬜ never tried with more than one controller |
 | Internal resolution up to 4K and widescreen (16:9, 21:9): wider scenery, player panel and minimap in the screen corners, dialogue box edge to edge, menus stay 4:3 | ✅ played in the first stages |
 | Launcher styled after the game's menus, the same on Linux and Windows; frame-rate limit (30 by default, the console's speed; 60 is smoother but the game runs twice as fast) | ✅ |
@@ -56,9 +56,10 @@ but has not been played yet: expect bugs there.
 
 Full details and the list of what is still missing: [STATUS.md](STATUS.md) (Portuguese).
 
-### Test machine and results
+### Test machines and results
 
-Everything in this README was tested on **one** computer. Nothing else has been tried.
+Everything in this README was tested on the author's desktop, below, except the section about
+the [weak laptop](#on-a-weak-computer). No other computer has been tried.
 
 | | |
 |---|---|
@@ -123,12 +124,39 @@ Skipping the intro movie (v1.0.0): the game could close when the movie was skipp
 single processor rules out. Fixed: 128 of 128 scripted runs clean on Linux and 16 of 16 under
 Wine. The author always skips the movie and has never had this crash, before or after.
 
+### On a weak computer
+
+The released v1.1.0 AppImage was played on a 2015 laptop, to see how far down the port goes:
+
+| | |
+|---|---|
+| Graphics | Intel HD Graphics 5500, integrated (Mesa, Vulkan) |
+| Processor | Intel Core i5-5200U, 2.2 GHz (2 cores / 4 threads) |
+| Memory | 12 GB |
+| System | Linux Mint 22.3 |
+
+- **It runs, at about the console's speed.** With settings suited to a small machine
+  (480p, 4:3, 30 fps limit) it held 30 fps most of the time (three quarters of the samples in a
+  10-minute session), dropping to the 20s in the heaviest places. About half an hour was played in
+  7 sessions, with no crash and no graphics error.
+- **With the limit at 60** it ran between 28 and 60 fps (around 43 on average) at 480p. The
+  heaviest place found, the middle of Central Area, stays at 27 to 30 fps whatever the setting:
+  there the limit is the processor, not the graphics card, so lowering the resolution does not
+  help. The launcher's parallel mode made no difference there either.
+- **The intro movies play at about 19 fps** on this machine; the author noticed no difference in
+  speed or sound.
+- Only the Vulkan renderer and only the first areas (up to Central Area) were played on it.
+  Windows was not tried on this laptop.
+
+Recommended on a machine like this: Vulkan, 480p, 30 fps limit.
+
 ### Windows build: what was tested
 
 The Windows build is cross-compiled on Linux (MinGW-w64) and is the same code: same renderers,
 same shaders, same widescreen rules.
 
-- **On Windows 11** (same computer, real Windows, not Wine): the game is played there. With
+- **On Windows 11** (same computer, real Windows, not Wine): the game was played to the end
+  there. With
   **Vulkan it holds 60 fps at 4K** (3840×2160), the same as the Linux build. With **OpenGL the
   frame rate dropped to about 40 fps in the heavy areas**; OpenGL copies every frame back through
   memory, which is also why it is the slower one on Linux. Use Vulkan (the default) unless it
@@ -160,8 +188,8 @@ same shaders, same widescreen rules.
   empty controller ports (they can be reduced under Controls → Controller ports).
 - Closing the game with the window's close button crashed on exit in one automated run inside a
   headless compositor. Nothing is lost if it happens; the quit shortcut does not use that path.
-- Tested on a single machine (above). Other GPUs, drivers and distributions are untested; AMD and
-  Intel graphics have never been tried.
+- Tested on two machines (above): an NVIDIA desktop and a laptop with integrated Intel graphics.
+  AMD graphics have never been tried, and other drivers and distributions are untested.
 
 ## Playing a release
 

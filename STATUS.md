@@ -1,6 +1,6 @@
 # STATUS — Digimon World 4 (Xbox NTSC-U) → Linux nativo
 
-Última atualização: 2026-11-26 (release v1.1.0)
+Última atualização: 2026-11-27 (relato em Intel HD 5500; release v1.1.0)
 
 | Marco | Estado |
 |---|---|
@@ -602,6 +602,48 @@ Ou seja: Windows 11 real jogado e fluido; uma máquina só (RTX 5070,
 Ryzen 7 5700X); o alcance testado continua sendo as primeiras áreas; "dá para zerar" é
 expectativa dele, não teste. Os READMEs passaram a dizer isso no lugar de "só o começo foi
 testado / nunca foi executado".
+
+## Jogo zerado no Windows 11 (relato do usuário, 2026-11-30)
+
+"Cheguei a zerar o jogo usando essa máquina (RTX 5070) jogando no Windows. O jogo está
+completamente jogável." Relato dele, sem log; renderizador, resolução e save usados não foram
+ditos (em 2026-11-26 ele avançava pelos chefes com o save de nível 956 importado do GameFAQs).
+No Linux: várias áreas e chefes, não o jogo do começo ao fim. Multijogador continua sem teste.
+Os READMEs passaram a dizer que o jogo foi zerado e que roda em máquina fraca (seção abaixo).
+
+## Primeira máquina fraca e primeira placa que não é NVIDIA: notebook com Intel HD 5500 (2026-11-27)
+
+Relato do usuário com os logs do launcher (4 execuções, ~25 min ao todo, AppImage v1.1.0):
+notebook Lenovo, **i5-5200U (2 núcleos / 4 threads, 2,2 GHz), 12 GB, Intel HD Graphics 5500
+(Broadwell GT2), Linux Mint 22.3, Mesa (Vulkan 1.3.318)**. "Rodou bem na faixa dos 30 fps."
+
+- **Funciona:** Vulkan escolheu a Intel (placa 0) e não o llvmpipe (placa 1); swapchain em
+  mailbox, quadros em voo; nenhum crash, erro do Vulkan ou travamento; as 4 execuções fecharam
+  pelo atalho do controle. Só Vulkan foi usado; OpenGL nessa máquina não foi testado.
+- **Limite de 30 fps, 480p 4:3:** mediana 30,0; 94 de 127 amostras de 5 s em 30, o resto entre
+  20 e 29.
+- **Limite de 60 fps, 480p:** mediana 43 fps (28 a 60). **720p 4:3:** mediana 28 (execução curta).
+- **Três gargalos diferentes** (lidos das linhas `[VK] ... fps` e `[VK] jogo:`):
+  1. *Vídeos (abertura/logos): ~19 fps em todas as execuções.* 42 ms por quadro de CPU no back
+     end com a GPU ociosa (0,2 ms): é o decode da textura do vídeo, 1024×512 swizzled A8R8G8B8
+     (fmt 0x06), um texel por vez em `nv2a_backend_decode_texture()` → `sample_tex()`. Na máquina
+     de desenvolvimento o mesmo decode custa ~16 ms e passa despercebido. **Não corrigido**;
+     candidato: caminho rápido (deswizzle direto) para os formatos de 32 bits.
+  2. *Áreas de muita geometria (9–11 mil draws, 28–38 mil triângulos por quadro): 23–34 fps.*
+     GPU ociosa (0,4 ms), back end 5–7 ms; o jogo passa 20–31 ms por quadro esperando o executor
+     do pushbuffer (CPU, uma thread). É o **meio da Central Area** (o usuário ficou parado lá:
+     ~9200 draws, ~30 mil triângulos, 25 kicks por quadro).
+     **Modo paralelo não ajuda nesse ponto** (segunda bateria, mesmo dia, 480p 4:3, limite de 60,
+     parado no mesmo lugar): desligado 27–30 fps, ligado 28–29 fps, duas execuções. Ligado, a
+     espera pelo executor some do contador (0 ms) e o quadro continua em ~34 ms: o limite é CPU,
+     e os logs não dizem em qual thread (jogo ou executor). O mostrador marcou 65% de CPU em
+     média, pico de 73% (4 threads lógicas, 2 núcleos); sem número de GPU, como esperado (só há
+     leitura de GPU para NVIDIA no Linux). Falta um perfil de CPU (`DW4_PROF`) desse ponto.
+  3. *Uma área de pouca geometria (500–2500 draws, 4–10 mil triângulos): 28–45 fps com a GPU
+     como limite* (14–28 ms por quadro esperando a GPU, mesmo em 480p). Não se sabe qual área
+     nem qual efeito pesa na Intel; não apareceu na segunda bateria.
+- **Não verificado:** imagem e som (só o usuário viu; ele não relatou defeito), se os vídeos
+  ficam lentos ou fora de sincronia com o áudio a 19 fps, OpenGL, AMD.
 
 ## Atualização no Windows falhou por caminho longo; ícone genérico — corrigido na v0.5.2 (2026-11-25, `DW4R-8`)
 
