@@ -1,6 +1,6 @@
 # STATUS — Digimon World 4 (Xbox NTSC-U) → Linux nativo
 
-Última atualização: 2026-11-27 (relato em Intel HD 5500; release v1.1.0)
+Última atualização: 2026-12-15 (issue #24; relatório de problema e "Relatar um problema" no launcher)
 
 | Marco | Estado |
 |---|---|
@@ -589,6 +589,36 @@ jogar e para desenvolver, correções de runtime candidatas a portar e a discuss
   amostrador de CPU (`prof.c` é só Linux). O `.exe` do jogo é de console, mas iniciado pelo
   launcher não abre terminal. A janela do OpenGL usa o renderizador padrão da SDL, que
   no Windows é Direct3D por dentro da SDL — o nosso código não usa DirectX.
+
+## Issue #24 e relatório de problema (2026-12-15, `DW4R-17`)
+
+**Issue #24 (aberta, sem causa conhecida):** `leofrederiche`, v1.1.0, Fedora 45, Xeon 2650 v4,
+RX 580 4 GB (primeira placa AMD de que se tem notícia): a 60 fps, depois de 5 a 10 minutos a música
+para às vezes, o som do menu de skills é cortado e o loading seguinte trava. Sem log anexado; foi
+pedido na issue (esperar ~15 s no travamento, relatório + `run-*.log`, uma execução com
+`DW4_CRI_TRACE=1`, pacote/API/resolução, se acontece a 30 fps). Hipótese sem prova: as threads de
+fluxo/leitura do CRI, de que os três sintomas dependem. Não foi reproduzido aqui.
+
+**Relatório mais completo e "Relatar um problema"** (`launcher/report.py`, `scripts/test_report.py`):
+
+- O relatório antigo só levava as últimas 300 linhas do log; o despejo de um `[STALL]` (até ~45
+  linhas por thread) e o que acontece minutos antes do travamento ficavam de fora.
+- Agora o último log é lido inteiro: veredito, como o processo terminou (o launcher passou a anotar
+  `[LAUNCHER] game process ended: exit code …` no fim do log), bloco `[CRASH]` e blocos `[STALL]`
+  inteiros com as 40 linhas úteis anteriores, linhas de erro distintas com contagem, rastreio
+  `[CRI]`, contagens (ICALL, UNIMPL, stubs), série de fps a cada 5 s, começo sem ruído e as 300
+  linhas do fim. No cabeçalho entram também tipo de instalação, memória, monitores, loader do
+  Vulkan, variáveis de ambiente relevantes, saves (quantidade e tamanho, sem conteúdo) e a lista
+  das sessões guardadas com duração e como cada uma terminou.
+- Suporte → **Relatar um problema** (mesmo desenho do launcher do Digimon World Data Squad Recomp):
+  grava `relato-….zip` (relatório + os 3 últimos logs inteiros, até 20 MB cada, sem o nome da pasta
+  pessoal), abre a pasta e abre no navegador uma issue nova já preenchida. Nada é enviado sozinho.
+- Verificado: `scripts/test_report.py` (31 de 31), `./launcher.sh --selftest`, a aba Suporte
+  capturada fora da tela em pt e en, e o diagnóstico lido de logs reais desta máquina (um com
+  crash). O usuário clicou no botão no Linux em 2026-12-15 (pelo código-fonte): abriram o
+  navegador com a issue e a tela para enviar o arquivo. **Não verificado:** o botão no Windows, o
+  pacote congelado (AppImage) e o de Windows com o `report.py` novo, memória/monitores no Windows,
+  e um log real com `[STALL]` (o teste usa um sintético).
 
 ## Relato do usuário sobre o estado geral (2026-11-26)
 

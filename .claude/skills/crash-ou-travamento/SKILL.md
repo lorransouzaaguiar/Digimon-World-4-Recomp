@@ -10,6 +10,9 @@ description: Diagnosticar quando o port do Digimon World 4 fecha sozinho, congel
 - Usuário jogando: `./run.sh > build/run.log 2>&1`, ou pelo launcher (logs em `logs/`, ou em
   `~/.local/share/dw4-recomp/logs/` num release). Em travamento, peça para esperar ~10 s antes
   de fechar: após 5 s sem quadro o log grava `[STALL]` com todas as threads.
+- Relato de fora (issue): peça o `relato-….zip` de Suporte → Relatar um problema (relatório + os 3
+  últimos logs inteiros). O `report.txt` dele já traz veredito, o bloco `[CRASH]`/`[STALL]` inteiro,
+  erros distintos e a série de fps; `scripts/test_report.py <log>` gera o mesmo de qualquer log.
 - Reproduzir sem janela: `scripts/soak.py --scenario <arquivo> --runs N`. Para falha
   intermitente, meça a frequência (N ≥ 8) antes e depois da correção. Nunca rode dois jogos ao
   mesmo tempo.

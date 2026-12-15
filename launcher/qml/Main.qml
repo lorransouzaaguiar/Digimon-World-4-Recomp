@@ -703,6 +703,8 @@ ApplicationWindow {
                         Btn { text: t.report; onClicked: app.makeReport() }
                         Btn { text: t.open_logs; onClicked: app.openFolder("logs") }
                     }
+                    Label { text: t.bug_d; color: win.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true; Layout.topMargin: 8 }
+                    Btn { text: t.bug; onClicked: app.reportBug() }
                 }
             }
         }

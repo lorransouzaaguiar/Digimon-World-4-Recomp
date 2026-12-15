@@ -28,6 +28,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))    # o Python embutido do Windows nao poe a pasta do script
+import report  # noqa: E402
 import updater  # noqa: E402
 import xsave  # noqa: E402
 
@@ -270,10 +271,28 @@ STR = {
         "slow_5": "Continua lento? Jogue um pouco na área lenta, feche o jogo e gere o relatório abaixo: o log anota a "
                   "cada 5 segundos os quadros por segundo e onde o tempo foi gasto.",
         "logs": "Logs", "open_logs": "Abrir pasta de logs", "report": "Gerar relatório",
-        "report_d": "Junta versão, sistema, processador, placa de vídeo, opções, um resumo dos quadros por segundo e "
-                    "o fim do último log em um arquivo de texto, "
-                    "sem o nome da sua pasta pessoal. Nenhum arquivo do jogo entra.",
+        "report_d": "Junta em um arquivo de texto a versão, o sistema, o processador, a memória, a placa de vídeo, os "
+                    "monitores, as opções e, lido do último log inteiro, o que explica um defeito: o crash ou o "
+                    "travamento com todas as threads, as linhas de erro, os quadros por segundo ao longo da sessão e o "
+                    "começo e o fim do log. Sem o nome da sua pasta pessoal. Nenhum arquivo do jogo entra.",
         "report_done": "Relatório gravado em: ", "no_log": "Ainda não há log: jogue uma vez pelo launcher.",
+        "bug": "Relatar um problema",
+        "bug_d": "Achou um erro? O botão abre no navegador um relato novo na página do projeto no GitHub, já com os "
+                 "dados do seu computador, e grava um arquivo .zip com o relatório e os logs inteiros das últimas "
+                 "sessões.\n"
+                 "1. Descreva o que aconteceu e como repetir.\n"
+                 "2. Arraste o arquivo .zip da pasta que o launcher abriu para dentro da caixa de texto do relato "
+                 "(ou clique na barra embaixo dela e escolha o arquivo). Sem o log quase nunca dá para achar a causa.\n"
+                 "3. Confira e envie com a sua conta do GitHub. Nada é enviado sozinho.",
+        "bug_done": "Relato aberto no navegador. Antes de enviar, arraste para a caixa de texto dele o arquivo: ",
+        "bug_title": "[Bug] ",
+        "bug_what": "### O que aconteceu\n(descreva o problema e em que parte do jogo)",
+        "bug_steps": "### Como repetir\n(o que você fez antes de acontecer)",
+        "bug_machine": "### Computador e opções",
+        "bug_attach": "> **Antes de enviar, anexe o log:** arraste o arquivo `%s` para dentro desta caixa de texto. "
+                      "Ele está na pasta de logs que o launcher acabou de abrir. Também dá para clicar na barra "
+                      "embaixo da caixa e escolher o arquivo. Espere o nome dele aparecer no texto e só então envie.",
+        "bug_full": "### Log\n(o arquivo `%s` arrastado aparece aqui)",
         "language": "Idioma do launcher", "l_auto": "Automático", "freeze_tip":
             "Se o jogo travar, espere uns 10 segundos antes de fechar: o log registra onde ele parou.",
     },
@@ -398,10 +417,28 @@ STR = {
         "slow_5": "Still slow? Play a little in the slow area, close the game and create the report below: every 5 "
                   "seconds the log records the frames per second and where the time went.",
         "logs": "Logs", "open_logs": "Open log folder", "report": "Create report",
-        "report_d": "Collects version, system, processor, graphics card, options, a frames-per-second summary and "
-                    "the end of the last log into a text file, "
-                    "without your home folder's name. No game file is included.",
+        "report_d": "Collects into a text file the version, system, processor, memory, graphics card, screens, "
+                    "options and, read from the whole last log, what explains a problem: the crash or the freeze "
+                    "with every thread, the error lines, the frames per second along the session and the start and "
+                    "end of the log. Without your home folder's name. No game file is included.",
         "report_done": "Report written to: ", "no_log": "No log yet: play once through the launcher.",
+        "bug": "Report a problem",
+        "bug_d": "Found a bug? The button opens a new report on the project's GitHub page in your browser, already "
+                 "holding your computer's details, and writes a .zip file with the report and the whole logs of the "
+                 "last sessions.\n"
+                 "1. Describe what happened and how to repeat it.\n"
+                 "2. Drag the .zip file from the folder the launcher opened into the report's text box (or click "
+                 "the bar under it and pick the file). Without the log the cause can rarely be found.\n"
+                 "3. Check it and send it with your GitHub account. Nothing is sent on its own.",
+        "bug_done": "Report opened in the browser. Before sending, drag this file into its text box: ",
+        "bug_title": "[Bug] ",
+        "bug_what": "### What happened\n(describe the problem and where in the game)",
+        "bug_steps": "### How to repeat it\n(what you did before it happened)",
+        "bug_machine": "### Computer and options",
+        "bug_attach": "> **Before sending, attach the log:** drag the file `%s` into this text box. It is in the "
+                      "log folder the launcher has just opened. You can also click the bar under the box and "
+                      "pick the file. Wait for its name to show up in the text, then send.",
+        "bug_full": "### Log\n(the dragged file `%s` shows up here)",
         "language": "Launcher language", "l_auto": "Automatic", "freeze_tip":
             "If the game freezes, wait about 10 seconds before closing: the log records where it stopped.",
     },
@@ -1146,6 +1183,8 @@ class Backend(QObject):
         self.proc = None
         t = STR[self._lang()]
         crashed = status == QProcess.CrashExit or code != 0
+        if self.last_log:
+            log_exit(self.last_log, code, " (killed by a signal or failed to start)" if status == QProcess.CrashExit else "")
         if not crashed and self.last_log:
             try:
                 with open(self.last_log, "rb") as f:
@@ -1284,17 +1323,34 @@ class Backend(QObject):
             pass
         return platform.processor() or platform.machine() or "?"
 
-    @Slot()
-    def makeReport(self):
-        t = STR[self._lang()]
-        logs = sorted(self.log_dir().glob("run-*.log"))
-        if not logs:
-            self.message.emit(t["no_log"])
-            return
-        last = logs[-1]
-        with open(last, "rb") as f:
-            f.seek(max(0, last.stat().st_size - 60000))
-            tail = f.read().decode("utf-8", "replace").splitlines()[-300:]
+    @staticmethod
+    def _ram() -> str:
+        try:
+            if WIN:
+                import ctypes
+
+                class MS(ctypes.Structure):
+                    _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                        (n, ctypes.c_ulonglong) for n in ("total", "avail", "tp", "ap", "tv", "av", "ae")]
+                m = MS()
+                m.len = ctypes.sizeof(MS)
+                ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+                total, avail = m.total, m.avail
+            else:
+                kb = dict((ln.split(":")[0], int(ln.split()[1])) for ln in open("/proc/meminfo") if ":" in ln)
+                total, avail = kb["MemTotal"] * 1024, kb.get("MemAvailable", 0) * 1024
+            return "%.1f GB (%.1f GB free)" % (total / 2**30, avail / 2**30)
+        except Exception:   # noqa: BLE001  (so informativo; nunca derruba o relatorio)
+            return "?"
+
+    # Variaveis de ambiente que mudam o jogo, o driver ou a janela; as que o
+    # launcher herdou de quem o abriu (ex.: DW4_CRI_TRACE=1 no terminal).
+    ENV_REPORT = ("DW4_", "RECOMP_", "SDL_", "VK_", "MESA_", "RADV_", "AMD_", "LIBGL_", "GALLIUM_", "__GL", "__NV",
+                  "DXVK_", "WINE", "PROTON", "GAMESCOPE", "MANGOHUD", "XDG_SESSION_TYPE", "XDG_CURRENT_DESKTOP",
+                  "WAYLAND_DISPLAY", "DISPLAY", "FLATPAK_ID", "DRI_PRIME", "LD_PRELOAD")
+
+    def _report_head(self, logs) -> list:
+        """Tudo o que o launcher sabe da maquina e da instalacao, sem o log."""
         if WIN:
             system = "%s | cpu: %s, %s threads" % (platform.platform(), self._cpu_name(), os.cpu_count() or "?")
         else:
@@ -1304,14 +1360,103 @@ class Backend(QObject):
                 osr = "?"
             system = ("%s | kernel %s | glibc %s | cpu: %s, %s threads"
                       % (osr, platform.release(), platform.libc_ver()[1], self._cpu_name(), os.cpu_count() or "?"))
-        body = ["Digimon World 4 - Recomp: report", "version: " + self.version,
+        kind = self._upd_kind if self._upd_kind != "manual" else (
+            "wine (dev)" if WINE else "frozen, not an AppImage (tar.gz)" if FROZEN else "packaged" if PACKAGED else "source")
+        screens = ["%s %dx%d @%.0f Hz x%.2g" % (sc.name(), sc.size().width(), sc.size().height(), sc.refreshRate(),
+                                               sc.devicePixelRatio()) for sc in QGuiApplication.screens()]
+        env = ["%s=%s" % (k, v) for k, v in sorted(os.environ.items())
+               if k.startswith(self.ENV_REPORT) and k not in ("DW4_APP_DIR", "DW4_DATA_DIR")]
+        saves = self.save_dir()
+        save_files = sorted(f for f in saves.rglob("*") if f.is_file()) if saves.is_dir() else []
+        exe = self.exe()
+        last = logs[-1] if logs else None
+        head = ["Digimon World 4 - Recomp: report", "version: " + self.version,
+                "written: " + time.strftime("%Y-%m-%d %H:%M:%S %z"),
+                "install: %s | launcher language: %s" % (kind, self._lang()),
                 "system: " + system,
-                "gpu: " + self._gpu, "options: " + json.dumps({k: v for k, v in self.cfg.items() if k != "game_dir"}),
+                "memory: " + self._ram(),
+                "gpu: " + self._gpu,
+                "vulkan loader: %s" % ("found" if self._detect_vulkan() else "NOT found (or renderer missing)"),
+                "screens: " + ("; ".join(screens) or "?"),
+                "options: " + json.dumps({k: v for k, v in self.cfg.items() if k != "game_dir"}),
+                "environment: " + (" ".join(env) or "(nothing relevant set)"),
+                "game exe: " + ("%d bytes" % exe.stat().st_size if exe else "MISSING"),
                 "game files present: " + ", ".join(n for n in GAME_FILES if n not in self.missing_files()),
-                "log: " + last.name] + self._perf_lines(last) + ["-" * 70] + tail
+                "saves: %d files, %d bytes%s" % (len(save_files), sum(f.stat().st_size for f in save_files),
+                                                 "".join(" | " + str(f.relative_to(saves)).replace("\\", "/")
+                                                         for f in save_files if f.name.lower() == "savedata.dat")),
+                "log: " + ("%s (%d KB, %s)" % (last.name, last.stat().st_size // 1024, report.duration(last))
+                           if last else "none")]
+        if last is not None:
+            head += self._perf_lines(last)
+        if logs:
+            head += ["sessions kept (newest first; name, size, duration, how it ended):"] + report.inventory(logs)
+        return [scrub(x) for x in head]
+
+    def _report(self):
+        """(cabecalho, texto inteiro do relatorio, logs): tudo ja sem o nome da pasta pessoal."""
+        logs = sorted(self.log_dir().glob("run-*.log"))
+        head = self._report_head(logs)
+        body = head + ["=" * 70]
+        if logs:
+            body += [scrub(x) for x in report.analyze(report.read_lines(logs[-1]))]
+        return head, "\n".join(body) + "\n", logs
+
+    @Slot()
+    def makeReport(self):
+        t = STR[self._lang()]
+        head, text, logs = self._report()
+        if not logs:
+            self.message.emit(t["no_log"])
+            return
         dest = self.log_dir() / time.strftime("report-%Y%m%d-%H%M%S.txt")
-        dest.write_text(scrub("\n".join(body)) + "\n")
+        self._prune("report-*.txt")
+        dest.write_text(text, encoding="utf-8")
         self.message.emit(t["report_done"] + scrub(str(dest)))
+
+    def issue_url(self, head, attachment="") -> str:
+        """Endereco de "novo issue" no GitHub com o texto ja preenchido: o que aconteceu (para a pessoa
+        escrever), os dados da maquina e o pedido de arrastar o anexo. O log nao vai no texto: vai
+        como arquivo, no .zip (um endereco tem limite de tamanho)."""
+        from urllib.parse import quote
+        t = STR[self._lang()]
+        machine = [x[:600] for x in head[1:] if not x.startswith(("sessions kept", "  run-", "slowest sample", "written:"))]
+        body = [t["bug_attach"] % attachment, "", t["bug_what"], "", "", t["bug_steps"], "", "", t["bug_machine"],
+                "```"] + machine + ["```", "", t["bug_full"] % attachment]
+        return "https://github.com/%s/issues/new?title=%s&body=%s" % (updater.REPO, quote(t["bug_title"]),
+                                                                      quote("\n".join(body)))
+
+    def _prune(self, pattern):
+        """Relatorios e anexos antigos nao se acumulam: ficam os KEEP_LOGS - 1 mais novos."""
+        old = sorted(self.log_dir().glob(pattern))
+        for p in old[:max(0, len(old) - (KEEP_LOGS - 1))]:
+            p.unlink(missing_ok=True)
+
+    def write_bug_zip(self, text, logs) -> Path:
+        self._prune("relato-*.zip")
+        return report.write_zip(self.log_dir() / time.strftime("relato-%Y%m%d-%H%M%S.zip"), text, logs, scrub)
+
+    @Slot()
+    def reportBug(self):
+        """Grava o anexo (.zip com o relatorio e os ultimos logs inteiros), abre a pasta dele e o issue
+        preenchido no navegador. O GitHub nao aceita arquivo pelo endereco: a pessoa arrasta o .zip para o
+        issue. Nada e enviado sozinho: ela revisa o texto e envia com a propria conta do GitHub."""
+        t = STR[self._lang()]
+        head, text, logs = self._report()
+        dest = self.write_bug_zip(text, logs)
+        self.openFolder("logs")                       # a pasta com o anexo, para arrastar
+        QDesktopServices.openUrl(QUrl(self.issue_url(head, dest.name)))
+        self.message.emit(t["bug_done"] + scrub(str(dest)))
+
+
+def log_exit(log, code, how=""):
+    """Anota no fim do log como o processo do jogo terminou (o relatorio le)."""
+    try:
+        with open(log, "a", encoding="utf-8") as f:
+            f.write("\n[LAUNCHER] game process ended: exit code %s%s at %s\n"
+                    % (code, how, time.strftime("%Y-%m-%d %H:%M:%S")))
+    except OSError:
+        pass
 
 
 def play_direct() -> int:
@@ -1323,8 +1468,10 @@ def play_direct() -> int:
     with open(log, "w") as f:
         f.write(b._config_header())
         f.flush()
-        return subprocess.call(b.command(), env=b.game_env(), cwd=DATA,
+        code = subprocess.call(b.command(), env=b.game_env(), cwd=DATA,
                                stdout=f, stderr=subprocess.STDOUT)
+    log_exit(log, code)
+    return code
 
 
 def main() -> int:

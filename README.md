@@ -255,7 +255,7 @@ checkout:
 | Graphics | graphics API (Vulkan or OpenGL); internal resolution (480p to 4K), aspect ratio (4:3, 16:9, 21:9) and frame-rate limit (30 or 60); the display the game opens on, fullscreen and vertical sync; the experimental parallel mode |
 | Controls | keyboard as controller 1 on/off; shortcuts that quit the game and toggle the FPS/CPU/GPU overlay (keyboard and controller); the key table |
 | Saves & data | save folder, list of saves, backup, `.zip` export and import (the current saves are backed up first). Import also takes an Xbox save of the game (a `.zip` with the `UDATA/42410002/` folder, from a console, an emulator or a save site) and signs it again for the port |
-| Support | what to try if the game is slow, log folder, a problem report (system, processor, graphics card, options, frame-rate summary) without your home folder's name |
+| Support | what to try if the game is slow, log folder, a problem report read from the whole last log (system, processor, memory, graphics card, options, crash or freeze, error lines, frame rate) without your home folder's name; a button that opens a new GitHub issue already filled in and writes the `.zip` to attach |
 
 The interface is in Portuguese (Brazil) or English, chosen from the system language; it can be
 changed in the sidebar. Every run through the launcher is logged to `logs/` (the last 10 are kept).
@@ -412,9 +412,20 @@ Without the launcher: `DW4_OSD=1 DW4_OSD_KEYS=f2 DW4_OSD_PAD=l3+r3 ./run.sh`.
 
 ## Reporting a problem
 
-From a release, on either system: in the launcher, open **Support → Create report** and attach the
-text file to an issue. It carries the system, the options and the end of the last log. Never attach
-game files.
+From a release, on either system: in the launcher, open **Support → Report a problem**. The button
+opens a new [issue](https://github.com/lorransouzaaguiar/Digimon-World-4-Recomp/issues) in your
+browser, already filled in with the system, the graphics card and the options, and writes a
+`relato-….zip` file with the report and the whole logs of the last three sessions (without your home
+folder's name), opening its folder.
+
+1. Describe what happened and where in the game.
+2. Drag the `.zip` into the issue's text box: the log is what lets the cause be found.
+3. Check it and send it with your GitHub account. The launcher sends nothing on its own.
+
+If the game froze, wait about 10 seconds before closing it, so the log records where every thread
+stopped. **Support → Create report** writes only the text report (system, options, the crash or
+freeze read from the whole last log, error lines, frame rate along the session). Never attach game
+files.
 
 From a source checkout, run with a log and attach the file:
 
