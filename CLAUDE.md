@@ -159,6 +159,7 @@ src/hooks/                    todo o código próprio do runtime
                               host_os_posix.c (Linux) e host_os_win32.c (Windows)
   recomp_manual.c             defaults de ambiente (RECOMP_*), overrides, init dos hooks
   d3d_fence.c  input_script.c  screenshot.c  stall_watch.c
+  input_record.c              grava / reproduz a entrada do jogador por flip (DW4_INPUT_RECORD / DW4_INPUT_REPLAY)
   quit_hotkey.c               atalhos de teclado/controle: fechar o jogo e ligar/desligar o mostrador
   osd.c                       mostrador de FPS/CPU/GPU: um lote 2D entregue ao renderizador em uso (gl_host.c)
   prof.c                      amostrador de CPU (DW4_PROF; relatorio: scripts/prof_report.py)
@@ -189,6 +190,8 @@ DW4_RES=1440 DW4_ASPECT=16:9 ./run.sh            # resolução interna e propor�
 scripts/soak.py --scenario <arquivo> --runs N    # outro roteiro / repetir
 scripts/soak.py --gamescope --golden             # com janela dentro de um gamescope sem tela (swapchain)
 scripts/soak.py -e DW4_PROF=/tmp/p.txt -e DW4_PROF_FROM=3900 && scripts/prof_report.py /tmp/p.txt   # perfil de CPU
+scripts/record_scenario.sh <nome>                # ABRE JANELA: grava o que o usuario joga em tests/local/<nome>/ (entrada por flip + copia do save)
+scripts/soak.py --replay tests/local/<nome>      # reproduz a gravacao sem janela (roteiro.txt da pasta, se houver; at:<flip> marca pontos)
 scripts/triage.py <log>                          # resumo e veredito de um log
 scripts/regen.sh                                 # regenera src/recompiled/ (após mudar sementes)
 scripts/test_pad.sh                              # plugar/desplugar controle virtual (sem jogo, ~5 s)

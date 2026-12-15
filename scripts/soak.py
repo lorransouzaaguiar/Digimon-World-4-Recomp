@@ -11,6 +11,11 @@ Roda o jogo N vezes SEM JANELA com um cenario de entrada e classifica cada run.
     scripts/soak.py --sw                             # rasterizador em CPU (lento)
     scripts/soak.py --opengl --golden                # renderizador OpenGL (o padrao e Vulkan)
     scripts/soak.py -e RECOMP_GUEST_LOCK=1           # variavel extra no ambiente
+    scripts/soak.py --replay tests/local/central_area   # reproduz uma gravacao (scripts/record_scenario.sh)
+
+--replay <pasta>: a pasta tem input.rec (a entrada gravada, por flip) e save0/ (o save de
+partida, copiado para o run). O roteiro e <pasta>/roteiro.txt se existir (use at:<flip> para
+marcar pontos); senao, espera o ultimo flip gravado, tira a captura replay_fim e sai.
 
 Cada run tem log, capturas e pasta de saves proprios em
 build/soak/<data-hora>/NN/ (build/soak/latest aponta para a ultima invocacao;
@@ -41,7 +46,9 @@ import triage  # noqa: E402
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--scenario", default="tests/scenarios/lobby.txt")
+    ap.add_argument("--scenario", default=None, help="padrao: tests/scenarios/lobby.txt")
+    ap.add_argument("--replay", metavar="PASTA",
+                    help="reproduz a gravacao de scripts/record_scenario.sh (input.rec + save0/)")
     ap.add_argument("--runs", type=int, default=1)
     ap.add_argument("--timeout", type=int, default=240, help="segundos por run")
     ap.add_argument("--window", action="store_true", help="abre a janela do jogo")
@@ -66,7 +73,21 @@ def main():
         ap.error("--wine nao abre janela na tela; use --gamescope (janela num gamescope sem tela)")
     if not args.binary:
         args.binary = "build-win/dw4_recomp.exe" if args.wine else "build/dw4_recomp"
-    scenario = os.path.abspath(args.scenario)
+    replay_last = 0
+    if args.replay:
+        args.replay = os.path.abspath(args.replay)
+        rec = os.path.join(args.replay, "input.rec")
+        if not os.path.isfile(rec):
+            ap.error(f"nao achei {rec}")
+        with open(rec) as f:
+            flips = [int(ln.split()[0]) for ln in f if ln[:1].isdigit()]
+        replay_last = flips[-1] if flips else 0
+        own = os.path.join(args.replay, "roteiro.txt")
+        if not args.scenario and os.path.isfile(own):
+            args.scenario = own
+        # 60 flips por segundo no maximo; folga para o boot e os carregamentos.
+        args.timeout = max(args.timeout, replay_last // 30 + 120)
+    scenario = os.path.abspath(args.scenario or "tests/scenarios/lobby.txt")
     # Um diretorio por invocacao (nada e apagado: um run ruim e evidencia);
     # build/soak/latest aponta para o mais recente.
     top = os.path.join(ROOT, "build", "soak")
@@ -91,6 +112,16 @@ def main():
             "RECOMP_SAVE_DIR": os.path.join(d, "save"),
             "DW4_GL_STATS": "1",
         })
+        if args.replay:
+            # O save de partida da gravacao (imagens de particao esparsas).
+            subprocess.check_call(["cp", "-a", "--sparse=always",
+                                   os.path.join(args.replay, "save0"), os.path.join(d, "save")])
+            env["DW4_INPUT_REPLAY"] = os.path.join(args.replay, "input.rec")
+            if not args.scenario:
+                auto = os.path.join(d, "roteiro.txt")
+                with open(auto, "w") as f:
+                    f.write(f"at:{replay_last + 30} mark:fim shot:replay_fim quit\n")
+                env["DW4_INPUT_SCRIPT"] = "@" + auto
         cmd = [os.path.join(ROOT, args.binary), os.path.join(ROOT, "game_data")]
         if args.wine:
             # Sem DISPLAY/WAYLAND_DISPLAY o Wine nao tem como abrir janela alguma

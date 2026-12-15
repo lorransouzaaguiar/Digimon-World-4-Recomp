@@ -554,8 +554,11 @@ static void osd_draw(void)
         s_mod->draw(&s_osd_surf, &b);
 }
 
+static unsigned s_frame_draws;          /* lotes do jogo neste quadro (ancora de input_record.c) */
+
 static void host_draw(const Nv2aSurface *s, const Nv2aBatch *b)
 {
+    s_frame_draws++;
     if (s_mod && ensure_current()) {
         s_mod->draw(s, b);
         if (dw4_osd_visible() && b->state && s->aa_sx && s->aa_sy && s->width / s->aa_sx == 640
@@ -583,6 +586,8 @@ static void host_flip(void)
     } else
         dw4_frame_note(0, 0);
     s_osd_have = s_osd_done = 0;
+    dw4_input_record_flip(s_frame_draws);
+    s_frame_draws = 0;
     dw4_fps_limit_tick();
     reload_check();                     /* entre dois frames: nada pendente */
 }

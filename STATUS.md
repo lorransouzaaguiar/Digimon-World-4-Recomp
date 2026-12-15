@@ -645,6 +645,24 @@ notebook Lenovo, **i5-5200U (2 núcleos / 4 threads, 2,2 GHz), 12 GB, Intel HD G
 - **Não verificado:** imagem e som (só o usuário viu; ele não relatou defeito), se os vídeos
   ficam lentos ou fora de sincronia com o áudio a 19 fps, OpenGL, AMD.
 
+## Gravar o que o usuário joga e reproduzir sem janela (2026-11-27)
+
+Para ter um roteiro de teste que chegue a lugares além do lobby (o meio da Central Area, para o
+perfil de CPU acima) sem escrever os passos à mão: `scripts/record_scenario.sh <nome>` abre o
+jogo numa cópia do save e grava cada mudança do controle presa ao número do flip
+(`src/hooks/input_record.c`, patch §4.23 no toolkit); `scripts/soak.py --replay tests/local/<nome>`
+reproduz sem janela a partir do mesmo save.
+
+- **Verificado sem janela:** o roteiro do lobby gravado e reproduzido a partir de save vazio,
+  inclusive com `DW4_FPS_LIMIT=30` na reprodução (tempos de carregamento bem diferentes): chega
+  às mesmas telas (capturas `02`–`04` conferem com as referências). `soak.py --golden` passa com
+  a gravação ligada.
+- **Primeira gravação do usuário (controle de verdade, save existente, até o portal da Central
+  Area): a reprodução NÃO chegou**, 0 de 4. Causas e correção (âncora no título + ressincronia a
+  cada leitura do jogo) em `PORT_NOTES.md` §4.23. A gravação precisa ser refeita com a versão
+  nova; **uma gravação de pessoa reproduzida com sucesso ainda não existe.**
+- **Não verificado:** áreas com inimigos (o jogo pode sortear coisas diferentes a cada execução).
+
 ## Atualização no Windows falhou por caminho longo; ícone genérico — corrigido na v0.5.2 (2026-11-25, `DW4R-8`)
 
 **Release v0.5.2:** o usuário abriu o `.zip` da v0.5.2 em Windows 11 real e confirmou o ícone

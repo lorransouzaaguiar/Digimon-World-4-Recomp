@@ -114,6 +114,7 @@ void dw4_hooks_init(void)
     dw4_d3d_fence_init();
     dw4_screenshot_init();
     dw4_input_script_init();
+    dw4_input_record_init();
     dw4_stall_watch_init();
     dw4_osd_init();
     dw4_quit_hotkey_init();
