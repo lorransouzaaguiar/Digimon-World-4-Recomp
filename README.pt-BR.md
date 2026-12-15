@@ -257,7 +257,7 @@ mantê-los.
 | Gráficos | API gráfica (Vulkan ou OpenGL); resolução interna (480p a 4K), proporção (4:3, 16:9, 21:9) e limite de quadros (30 ou 60); monitor em que o jogo abre, tela cheia e sincronização vertical; o modo paralelo experimental |
 | Controles | teclado como controle 1 ligado/desligado; atalhos para fechar o jogo e para o mostrador de FPS/CPU/GPU (teclado e controle); tabela de teclas |
 | Saves e dados | pasta dos saves, lista de saves, backup, exportar e importar `.zip` (os saves atuais são guardados antes). O importar aceita também um save de Xbox do jogo (`.zip` com a pasta `UDATA/42410002/`, de um console, emulador ou site de saves) e o assina de novo para o port |
-| Suporte | o que tentar se o jogo estiver lento, pasta de logs, relatório de problema (sistema, processador, placa de vídeo, opções, resumo dos quadros por segundo) sem o nome da sua pasta pessoal |
+| Suporte | o que tentar se o jogo estiver lento, pasta de logs, relatório de problema lido do último log inteiro (sistema, processador, memória, placa de vídeo, opções, crash ou travamento, linhas de erro, quadros por segundo) sem o nome da sua pasta pessoal; um botão que abre uma issue nova no GitHub já preenchida e grava o `.zip` para anexar |
 
 A interface é em português (Brasil) ou inglês, conforme o idioma do sistema; dá para trocar na
 barra lateral. Toda execução pelo launcher é gravada em `logs/` (ficam as 10 últimas). As opções
@@ -415,9 +415,20 @@ Sem o launcher: `DW4_OSD=1 DW4_OSD_KEYS=f2 DW4_OSD_PAD=l3+r3 ./run.sh`.
 
 ## Relatar um problema
 
-A partir de um release, em qualquer um dos sistemas: no launcher, abra **Suporte → Criar relatório**
-e anexe o arquivo de texto a uma issue. Ele leva o sistema, as opções e o fim do último log. Nunca
-anexe arquivos do jogo.
+A partir de um release, em qualquer um dos sistemas: no launcher, abra **Suporte → Relatar um
+problema**. O botão abre no navegador uma
+[issue](https://github.com/lorransouzaaguiar/Digimon-World-4-Recomp/issues) nova, já preenchida com
+o sistema, a placa de vídeo e as opções, e grava um arquivo `relato-….zip` com o relatório e os logs
+inteiros das três últimas sessões (sem o nome da sua pasta pessoal), abrindo a pasta dele.
+
+1. Descreva o que aconteceu e em que parte do jogo.
+2. Arraste o `.zip` para a caixa de texto da issue: é o log que permite achar a causa.
+3. Confira e envie com a sua conta do GitHub. O launcher não envia nada sozinho.
+
+Se o jogo travou, espere uns 10 segundos antes de fechar, para o log registrar onde cada thread
+parou. **Suporte → Gerar relatório** grava só o relatório em texto (sistema, opções, o crash ou o
+travamento lido do último log inteiro, linhas de erro, quadros por segundo ao longo da sessão).
+Nunca anexe arquivos do jogo.
 
 A partir do código-fonte, rode guardando o log e anexe o arquivo:
 

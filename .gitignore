@@ -9,6 +9,8 @@
 /save_data/
 # Capturas de tela de referencia; cada um gera as suas (scripts/golden.py --update):
 /tests/golden/*.bmp
+# Gravacoes de entrada com o save de quem gravou (scripts/record_scenario.sh):
+/tests/local/
 
 # ── Gerado localmente ───────────────────────────────────────────────────────
 /build/

@@ -70,6 +70,13 @@ void dw4_fps_limit_tick(void);
 /* input_script.c: DW4_INPUT_SCRIPT="sleep:17 enter! z! quit" ou @arquivo. */
 void dw4_input_script_init(void);
 
+/* input_record.c: DW4_INPUT_RECORD / DW4_INPUT_REPLAY (entrada do jogador por flip). */
+void dw4_input_record_init(void);
+/* a cada flip, com o numero de lotes desenhados no quadro (gl_host.c) */
+void dw4_input_record_flip(unsigned draws);
+/* flip no relogio da gravacao em reproducao; senao, o flip */
+uint64_t dw4_input_record_clock(void);
+
 /* quit_hotkey.c: atalho que fecha o jogo (DW4_QUIT_KEYS, DW4_QUIT_PAD). */
 void dw4_quit_hotkey_init(void);
 /* Nome de tecla ("ctrl", "q", "f4", "esc") -> VK; 0 se desconhecida. */

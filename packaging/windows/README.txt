@@ -69,9 +69,10 @@ Copie essa pasta para %APPDATA%\dw4-recomp\ antes de jogar.
 Coming from v0.4.0? Its saves were in the save_data folder next to run.bat.
 Copy that folder into %APPDATA%\dw4-recomp\ before playing.
 
-Se algo der errado: no launcher, Suporte > Criar relatorio, e envie o arquivo.
-If something goes wrong: in the launcher, Support > Create report, and send
-the file.
+Se algo der errado: no launcher, Suporte > Relatar um problema. Ele abre o
+relato no GitHub e grava o .zip com os logs para voce arrastar para la.
+If something goes wrong: in the launcher, Support > Report a problem. It opens
+the report on GitHub and writes the .zip with the logs for you to drag there.
 
 
 Projeto de fas, sem vinculo com Bandai Namco, Toei Animation ou Microsoft.

@@ -103,6 +103,12 @@ caminho para as três plataformas (macOS via MoltenVK).
   HD 5500 (Linux Mint, Mesa, Vulkan): sem crash, ~30 fps em 480p. É a única placa fora de NVIDIA
   testada. Gargalos lidos dos logs e não corrigidos: vídeos a ~19 fps (decode da textura do vídeo
   na CPU), executor do pushbuffer nas áreas pesadas, GPU numa área. Veja `STATUS.md`.
+- **Issue #24 (2026-12-09, aberta):** música para e o loading seguinte trava após 5–10 min a 60 fps
+  (Fedora 45, RX 580, v1.1.0); sem log, pedido na issue em 2026-12-15. Causa desconhecida.
+- **Relatório e relato (`DW4R-17`, 2026-12-15, não publicado):** o relatório do launcher lê o último
+  log inteiro (`launcher/report.py`) e Suporte → Relatar um problema abre a issue preenchida e grava
+  o `.zip` com os logs. Testado sem janela (`scripts/test_report.py`) e pelo usuário no Linux (navegador e pasta
+  abriram); no Windows não. Veja `STATUS.md`.
 - **Memória do guest:** `RECOMP_HEAP_RECLAIM=1` é default desde a v0.3.1 (sem ela a memória
   contígua enche e a tela fica branca após alguns minutos); `DW4_NO_HEAP_RECLAIM=1` desliga.
 - **Licença: MIT** (`LICENSE`, escolhida em 2026-11-24). Testado só no começo do jogo: Terminal
@@ -159,13 +165,15 @@ src/hooks/                    todo o código próprio do runtime
                               host_os_posix.c (Linux) e host_os_win32.c (Windows)
   recomp_manual.c             defaults de ambiente (RECOMP_*), overrides, init dos hooks
   d3d_fence.c  input_script.c  screenshot.c  stall_watch.c
+  input_record.c              grava / reproduz a entrada do jogador por flip (DW4_INPUT_RECORD / DW4_INPUT_REPLAY)
   quit_hotkey.c               atalhos de teclado/controle: fechar o jogo e ligar/desligar o mostrador
   osd.c                       mostrador de FPS/CPU/GPU: um lote 2D entregue ao renderizador em uso (gl_host.c)
   prof.c                      amostrador de CPU (DW4_PROF; relatorio: scripts/prof_report.py)
 src/recompiled/               C GERADO do default.xbe (ignorado; scripts/regen.sh)
 launcher/                     launcher Qt Quick (Linux e Windows): dw4_launcher.py, qml/Main.qml, xiso.py,
                               updater.py (atualizacao pelos releases do GitHub; sem Qt),
-                              xsave.py (save de Xbox -> port: reassina o SaveData.dat; sem Qt)
+                              xsave.py (save de Xbox -> port: reassina o SaveData.dat; sem Qt),
+                              report.py (relatorio de problema: diagnostico do log inteiro e o .zip do relato; sem Qt)
 packaging/                    AppRun, .desktop, ícone, README do pacote; windows/ (entrada .exe e README)
 scripts/                      setup, regen, soak, triage, golden, f9_diff, package_release...
 tests/scenarios/              roteiros de entrada (sintaxe em src/hooks/input_script.c)
@@ -189,11 +197,14 @@ DW4_RES=1440 DW4_ASPECT=16:9 ./run.sh            # resolução interna e propor�
 scripts/soak.py --scenario <arquivo> --runs N    # outro roteiro / repetir
 scripts/soak.py --gamescope --golden             # com janela dentro de um gamescope sem tela (swapchain)
 scripts/soak.py -e DW4_PROF=/tmp/p.txt -e DW4_PROF_FROM=3900 && scripts/prof_report.py /tmp/p.txt   # perfil de CPU
+scripts/record_scenario.sh <nome>                # ABRE JANELA: grava o que o usuario joga em tests/local/<nome>/ (entrada por flip + copia do save)
+scripts/soak.py --replay tests/local/<nome>      # reproduz a gravacao sem janela (roteiro.txt da pasta, se houver; at:<flip> marca pontos)
 scripts/triage.py <log>                          # resumo e veredito de um log
 scripts/regen.sh                                 # regenera src/recompiled/ (após mudar sementes)
 scripts/test_pad.sh                              # plugar/desplugar controle virtual (sem jogo, ~5 s)
 scripts/test_updater.py                          # atualizacao do launcher contra um servidor local (~2 s); --online consulta o GitHub
 scripts/test_xsave.py                            # importacao de saves de Xbox pelo launcher, com saves sinteticos (~2 s)
+scripts/test_report.py                           # relatorio de problema e "Relatar um problema" do launcher (~2 s); com <log>, mostra o relatorio desse log
 scripts/soak.py --scenario tests/scenarios/osd.txt --timeout 60            # mostrador de desempenho (capturas osd_*.bmp)
 scripts/soak.py --scenario tests/scenarios/quit_teclado.txt --timeout 60   # atalho de fechar: da INCOMPLETO de proposito; vale o [QUIT] no log
 ./launcher.sh --selftest                         # launcher fora da tela
@@ -250,7 +261,7 @@ scripts/package_win.sh vX.Y.Z                    # .zip de Windows em dist/ (+ .
 
 ## Ao terminar uma tarefa
 
-- Rode `scripts/soak.py --golden` (e `--opengl --golden` se mexeu em renderização ou em `osd.c`; `scripts/test_updater.py` se mexeu em `launcher/updater.py`; `scripts/test_xsave.py` se mexeu em `launcher/xsave.py` ou na importação de saves; e
+- Rode `scripts/soak.py --golden` (e `--opengl --golden` se mexeu em renderização ou em `osd.c`; `scripts/test_updater.py` se mexeu em `launcher/updater.py`; `scripts/test_xsave.py` se mexeu em `launcher/xsave.py` ou na importação de saves; `scripts/test_report.py` se mexeu em `launcher/report.py` ou no relatório/relato do launcher; e
   `scripts/build_win.sh` + `scripts/soak.py --wine --golden` se mexeu em `host_os*`, `main.c`,
   `gl_host.c`, CMake ou toolkit); se a imagem mudou de propósito, confira e atualize as
   referências (`scripts/golden.py <shots> --update`).

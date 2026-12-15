@@ -289,7 +289,7 @@ index 260fa3f..1f2c629 100644
  
  #ifdef __cplusplus
 diff --git a/src/kernel/kernel_bridge.c b/src/kernel/kernel_bridge.c
-index b6e73e0..3612472 100644
+index b6e73e0..af38086 100644
 --- a/src/kernel/kernel_bridge.c
 +++ b/src/kernel/kernel_bridge.c
 @@ -94,6 +94,16 @@ static int bridge_va_mapped(uint32_t va, uint32_t bytes)
@@ -345,6 +345,33 @@ index b6e73e0..3612472 100644
      if (!qf.QuadPart)
          QueryPerformanceFrequency(&qf);
      QueryPerformanceCounter(&q);
+@@ -4740,6 +4772,17 @@ static int bridge_async_io_enabled(void)
+     return on;
+ }
+ 
++/* DW4 port: a tap on every positioned read the title makes. Which chunk of a
++ * pack file is read, and when, is the one outside sign of where the title's
++ * loading is; the host's input recorder uses it to line a playback up with
++ * the recording (src/hooks/input_record.c). */
++static void (*s_read_tap)(uint64_t offset, uint32_t length);
++
++void xbox_SetFileReadTap(void (*tap)(uint64_t offset, uint32_t length))
++{
++    s_read_tap = tap;
++}
++
+ /* ── NtReadFile (ordinal 219, 8 args = 32 bytes) ──────── */
+ static void bridge_NtReadFile(void)
+ {
+@@ -4765,6 +4808,8 @@ static void bridge_NtReadFile(void)
+     }
+     g_eax = (uint32_t)xbox_NtReadFile(handle, NULL, NULL, NULL, &ios,
+                 XBOX_TO_NATIVE(buffer_va), length, poff);
++    if (poff && s_read_tap)
++        s_read_tap((uint64_t)off.QuadPart, length);
+ 
+     /* What a read actually delivered. A decoder that rejects its input cannot
+      * say whether the bytes were wrong or the read was, and the two look
 diff --git a/src/kernel/kernel_rtl.c b/src/kernel/kernel_rtl.c
 index a9853dd..e214495 100644
 --- a/src/kernel/kernel_rtl.c
@@ -1703,6 +1730,55 @@ index deeb2c2..045bdb2 100644
      pthread_mutex_unlock(&o->lock);
      return TRUE;
  }
+diff --git a/src/usb/usb_gamepad.c b/src/usb/usb_gamepad.c
+index bd00f3f..bb85915 100644
+--- a/src/usb/usb_gamepad.c
++++ b/src/usb/usb_gamepad.c
+@@ -556,7 +556,29 @@ static void pad_script_apply(int pad, uint8_t *out)
+     }
+ }
+ 
++/* DW4 port: a tap on the finished report, the last thing before the guest
++ * reads it. The host records what a player did (and plays it back later)
++ * here rather than at the host pad, so keyboard, pad and scripts all count
++ * and the playback needs no host device at all. */
++static void (*s_report_tap)(int pad, uint8_t *report);
++
++void usb_gamepad_set_report_tap(void (*tap)(int pad, uint8_t *report))
++{
++    s_report_tap = tap;
++}
++
++static int gamepad_report(int pad, uint8_t *out, int max);
++
+ int usb_gamepad_report(int pad, uint8_t *out, int max)
++{
++    int n = gamepad_report(pad, out, max);
++
++    if (n >= 20 && s_report_tap)
++        s_report_tap(pad, out);
++    return n;
++}
++
++static int gamepad_report(int pad, uint8_t *out, int max)
+ {
+     XBOX_INPUT_STATE state;
+     const XBOX_GAMEPAD *g;
+diff --git a/src/usb/usb_gamepad.h b/src/usb/usb_gamepad.h
+index 18291d7..07d93ef 100644
+--- a/src/usb/usb_gamepad.h
++++ b/src/usb/usb_gamepad.h
+@@ -36,6 +36,10 @@ int usb_gamepad_control(int pad, const UsbSetup *setup, uint8_t *out, int max);
+ /* Fill in pad `pad`'s 20-byte input report. Returns the byte count written. */
+ int usb_gamepad_report(int pad, uint8_t *out, int max);
+ 
++/* DW4 port: called with every finished 20-byte report (bytes 2..19 are the
++ * buttons and sticks) before the guest sees it; the tap may rewrite it. */
++void usb_gamepad_set_report_tap(void (*tap)(int pad, uint8_t *report));
++
+ /* The address the host assigned pad `pad` with SET_ADDRESS, 0 until it does,
+  * and whether it has been configured. */
+ uint8_t usb_gamepad_address(int pad);
 diff --git a/src/video/CMakeLists.txt b/src/video/CMakeLists.txt
 index 3fafbe7..cc10be1 100644
 --- a/src/video/CMakeLists.txt

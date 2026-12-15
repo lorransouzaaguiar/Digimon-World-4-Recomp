@@ -18,6 +18,8 @@
  *   sleep:<seg>        espera
  *   wait_change:<seg>  espera a tela mudar sem apertar nada (no maximo <seg>)
  *   wait_flips:<n>     espera <n> flips (frames apresentados)
+ *   at:<N>             espera o flip N desde o boot; numa reproducao
+ *                      (DW4_INPUT_REPLAY, input_record.c), o flip N DA GRAVACAO
  *   shot:<nome>        grava <DW4_SHOT_DIR>/<nome>.bmp (padrao build/shots)
  *   mark:<texto>       linha "[SCRIPT] mark <texto>" no log
  *   ringdump           grava a caixa-preta de quadros (o mesmo que F12)
@@ -300,6 +302,12 @@ static void run_step(char *tok, double t0)
             double end = now_s() + 120.0;
             while (dw4_frame_count() < target && now_s() < end)
                 sleep_s(0.01);
+        } else if (strcasecmp(tok, "at") == 0) {
+            /* espera o flip N desde o boot, sem apertar nada */
+            uint64_t target = (uint64_t)atoll(colon);
+            double end = now_s() + 1800.0;
+            while (dw4_input_record_clock() < target && now_s() < end)
+                sleep_s(0.004);
         } else if (strcasecmp(tok, "shot") == 0) {
             const char *dir = getenv("DW4_SHOT_DIR");
             char path[512];

@@ -469,6 +469,34 @@ olho; ABS_PLANAR (3) = o valor absoluto; FOG_X (6) = a coordenada de névoa do v
 SPEC_ALPHA (0) e modos desconhecidos seguem com distância 0. `RECOMP_NO_FFP_FOG=1` desliga (A/B).
 Caso e método em §7.12.
 
+### 4.23 `src/usb/usb_gamepad.c`, `usb_gamepad.h`, `src/kernel/kernel_bridge.c` — escutas para gravar e reproduzir a entrada (2026-11-27)
+
+`xbox_SetFileReadTap(fn)` (`kernel_bridge.c`, `bridge_NtReadFile`): `fn(offset, tamanho)` a cada
+leitura posicionada do jogo. É o sinal de onde está um carregamento; a reprodução usa para se
+ressincronizar (abaixo). Sem escuta registrada nada muda.
+
+
+`usb_gamepad_set_report_tap(fn)`: `fn(porta, relatorio)` é chamada com cada relatório de 20 bytes
+já montado (controle do host + teclado + `RECOMP_PAD_SCRIPT`), antes de o guest ler, e pode
+reescrevê-lo. Sem escuta registrada nada muda. É o ponto usado por `src/hooks/input_record.c`
+para gravar a entrada do jogador e reproduzi-la (`DW4_INPUT_RECORD` / `DW4_INPUT_REPLAY`, §8).
+O `RECOMP_PAD_SCRIPT` do toolkit não servia: é por milissegundo e só tem analógico no fim do curso.
+
+**Por que a reprodução não pode ser só "o botão X no flip N"** (achado com a primeira gravação do
+usuário, boot → save → portal da Central Area):
+- Logos e vídeo de abertura andam pelo relógio, não por flip: com janela o título apareceu ~300
+  flips antes do que sem janela, e todo botão caiu na tela errada (parou no menu Entry). Daí a
+  âncora `A <flip>`: o primeiro quadro com 50 lotes ou mais (logos e vídeo têm 1–2) é o título;
+  antes dele a reprodução ignora a gravação e dá toques de START, depois aplica a gravação
+  deslocada.
+- Cada carregamento leva um número de flips diferente por execução, e uma pessoa aperta o botão
+  20–30 flips depois de a tela aparecer: com a âncora só no título, de duas reproduções uma
+  perdeu o START do título e a outra chegou ao portal tarde. Daí as linhas `E <flip> <offset>
+  <tamanho>` (toda leitura do jogo): na reprodução, a mesma leitura (acima de 16384 bytes; as
+  menores são o fluxo de vídeo/música, que anda pelo relógio do som) reajusta o deslocamento.
+- Teste: roteiro do lobby gravado a 60 e reproduzido com `DW4_FPS_LIMIT=30` (título 519 flips
+  antes, carregamentos 34 e 50 flips mais curtos): 2 de 2 chegaram às mesmas telas.
+
 ## 5. Hooks (`src/hooks/`)
 
 | Arquivo | Função |
@@ -477,6 +505,7 @@ Caso e método em §7.12.
 | `d3d_fence.c` | informa ao executor o endereço do semáforo da GPU |
 | `screenshot.c` | `DW4_SHOT=<prefixo>` grava BMPs do scanout (depuração sem olhar a janela) |
 | `input_script.c` | `DW4_INPUT_SCRIPT="22:enter 30:z 40:d*3"` injeta teclas por tempo (mesma tabela do teclado) |
+| `input_record.c` | `DW4_INPUT_RECORD=<arq>` grava cada mudança do relatório do controle presa ao número do flip; `DW4_INPUT_REPLAY=<arq>` reproduz (as portas do arquivo passam a ser dele). Passo `at:<flip>` no `input_script.c` para marcar pontos. `scripts/record_scenario.sh <nome>` grava com janela, numa cópia do save, em `tests/local/<nome>/` (fora do git); `scripts/soak.py --replay tests/local/<nome>` reproduz sem janela (patch §4.23) |
 | `nv2a_gl_backend.c` | renderizador OpenGL 3.3, compilado como `libdw4_gl.so` (recarga a quente) |
 | `nv2a_vk_backend.c`, `shaders/` | renderizador Vulkan, compilado como `libdw4_vk.so` (§7.5) |
 | `gl_host.c`, `gl_module.h` | escolha da API (`DW4_RENDERER=opengl\|vulkan\|cpu`), contexto EGL, carga/recarga do renderizador, `DW4_SW_RENDER=1` |
