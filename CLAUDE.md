@@ -21,7 +21,7 @@ caminho para as três plataformas (macOS via MoltenVK).
   desempenho (excelente, mas só na máquina dele; no Windows real, 60 fps em 4K com Vulkan e
   quedas para ~40 fps com OpenGL nas áreas pesadas), e que acredita que já dá para zerar
   (expectativa dele; ninguém jogou até o fim).
-- **Publicado:** release v1.1.0 (2026-11-26, importar save de Xbox pelo launcher; número pedido pelo usuário por ser feature nova; antes v1.0.1, do mesmo dia, névoa de distância; antes v1.0.0, do mesmo dia, número escolhido pelo usuário por não haver mais bug conhecido de
+- **Publicado:** release v1.2.0 (2026-12-15, relatório de problema completo e botão Relatar um problema; antes v1.1.0, de 2026-11-26, importar save de Xbox pelo launcher; número pedido pelo usuário por ser feature nova; antes v1.0.1, do mesmo dia, névoa de distância; antes v1.0.0, do mesmo dia, número escolhido pelo usuário por não haver mais bug conhecido de
   imagem e som, mesmo sem o jogo ter sido zerado; antes v0.5.2, de 2026-11-25; AppImage + tar.gz + `.zip` de Windows com launcher;
   todo release leva Linux e Windows, e o Windows não é mais apresentado como "experimental" — pedido
   do usuário; antes v0.5.1, v0.5.0, v0.4.1, v0.4.0, v0.3.2, v0.3.1, v0.3.0, v0.2.0 e v0.1.0) em
@@ -104,8 +104,8 @@ caminho para as três plataformas (macOS via MoltenVK).
   testada. Gargalos lidos dos logs e não corrigidos: vídeos a ~19 fps (decode da textura do vídeo
   na CPU), executor do pushbuffer nas áreas pesadas, GPU numa área. Veja `STATUS.md`.
 - **Issue #24 (2026-12-09, aberta):** música para e o loading seguinte trava após 5–10 min a 60 fps
-  (Fedora 45, RX 580, v1.1.0); sem log, pedido na issue em 2026-12-15. Causa desconhecida.
-- **Relatório e relato (`DW4R-17`, 2026-12-15, não publicado):** o relatório do launcher lê o último
+  (Fedora 45, RX 580, v1.1.0); sem log; em 2026-12-15 foi pedido na issue o `.zip` do Relatar um problema da v1.2.0. Causa desconhecida.
+- **Relatório e relato (`DW4R-17`, na v1.2.0):** o relatório do launcher lê o último
   log inteiro (`launcher/report.py`) e Suporte → Relatar um problema abre a issue preenchida e grava
   o `.zip` com os logs. Testado sem janela (`scripts/test_report.py`) e pelo usuário no Linux (navegador e pasta
   abriram); no Windows não. Veja `STATUS.md`.

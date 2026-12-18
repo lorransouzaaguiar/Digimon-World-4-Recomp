@@ -1,6 +1,6 @@
 # STATUS — Digimon World 4 (Xbox NTSC-U) → Linux nativo
 
-Última atualização: 2026-12-15 (issue #24; relatório de problema e "Relatar um problema" no launcher)
+Última atualização: 2026-12-15 (release v1.2.0: relatório de problema e "Relatar um problema"; issue #24)
 
 | Marco | Estado |
 |---|---|
@@ -599,7 +599,7 @@ pedido na issue (esperar ~15 s no travamento, relatório + `run-*.log`, uma exec
 `DW4_CRI_TRACE=1`, pacote/API/resolução, se acontece a 30 fps). Hipótese sem prova: as threads de
 fluxo/leitura do CRI, de que os três sintomas dependem. Não foi reproduzido aqui.
 
-**Relatório mais completo e "Relatar um problema"** (`launcher/report.py`, `scripts/test_report.py`):
+**Relatório mais completo e "Relatar um problema"** (`launcher/report.py`, `scripts/test_report.py`; publicado na v1.2.0 em 2026-12-15):
 
 - O relatório antigo só levava as últimas 300 linhas do log; o despejo de um `[STALL]` (até ~45
   linhas por thread) e o que acontece minutos antes do travamento ficavam de fora.
@@ -619,6 +619,12 @@ fluxo/leitura do CRI, de que os três sintomas dependem. Não foi reproduzido aq
   navegador com a issue e a tela para enviar o arquivo. **Não verificado:** o botão no Windows, o
   pacote congelado (AppImage) e o de Windows com o `report.py` novo, memória/monitores no Windows,
   e um log real com `[STALL]` (o teste usa um sintético).
+- Pacotes da v1.2.0: quadros de referência conferem com os executáveis de dentro dos pacotes
+  (Linux com Vulkan; Windows no Wine com Vulkan e com OpenGL); AppImage fora do projeto com
+  `--selftest` e o jogo até a tela título pelo launcher (log com a linha `[LAUNCHER]`); launcher
+  de Windows com `--selftest` no Wine (código de saída 0). O relatório e o botão não foram
+  exercitados de dentro dos pacotes, só a carga do módulo.
+- A resposta na issue #24 foi editada para pedir o `.zip` do Relatar um problema da v1.2.0.
 
 ## Relato do usuário sobre o estado geral (2026-11-26)
 
